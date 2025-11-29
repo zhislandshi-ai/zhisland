@@ -1,0 +1,91 @@
+<div class="animate-fade-in">
+  <h1 class="text-3xl font-bold text-gray-900 mb-2">Conference Agenda</h1>
+  <p class="text-gray-600 mb-8">Search and filter the agenda by topic, speaker, or keyword.</p>
+
+  <!-- Filters and Search -->
+  <div class="flex flex-col md:flex-row gap-4 mb-8 p-4 bg-gray-100 rounded-xl border border-gray-200 sticky top-0 backdrop-blur-sm z-10">
+    <div class="relative flex-grow">
+      <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+        <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+        </svg>
+      </div>
+      <input 
+        type="text" 
+        [value]="searchTerm()"
+        (input)="onSearch($event)"
+        placeholder="Search by keyword, speaker, or location..." 
+        class="w-full bg-white border border-gray-300 rounded-lg py-2 pl-10 pr-4 focus:ring-2 focus:ring-red-500 focus:outline-none transition" />
+    </div>
+    <div class="flex-shrink-0">
+      <select (change)="onTopicChange($event)" class="w-full md:w-auto h-full bg-white border border-gray-300 rounded-lg py-2 px-3 focus:ring-2 focus:ring-red-500 focus:outline-none transition appearance-none" style="background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22currentColor%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.293%207.293a1%201%200%20011.414%200L10%2010.586l3.293-3.293a1%201%200%20111.414%201.414l-4%204a1%201%200%2001-1.414%200l-4-4a1%201%200%20010-1.414z%22%20clip-rule%3D%22evenodd%22%20%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;">
+        @for(topic of topics(); track topic) {
+          <option [value]="topic">{{ topic === 'all' ? 'All Topics' : topic }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <!-- Agenda List -->
+  @if (groupedEventsArray().length > 0) {
+    <div class="space-y-8">
+      @for (group of groupedEventsArray(); track group[0]) {
+        <div>
+          <h2 class="text-xl font-bold text-red-600 pb-2 border-b-2 border-red-100 mb-4">
+            {{ group[0] }}
+          </h2>
+          <div class="space-y-4">
+            @for (event of group[1]; track $index) {
+              <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-300">
+                <div class="flex flex-col sm:flex-row justify-between">
+                  <div class="flex-1">
+                    <p class="text-sm font-semibold text-red-600 mb-1">{{ event.time }}</p>
+                    <h3 class="text-lg font-bold text-gray-900">{{ event.title }}</h3>
+                    @if (event.description) {
+                      <p class="text-gray-600 mt-2 text-sm">{{ event.description }}</p>
+                    }
+                  </div>
+                  <div class="flex-shrink-0 mt-4 sm:mt-0 sm:ml-6 sm:text-right">
+                    @if (event.location) {
+                      <div class="flex items-center justify-start sm:justify-end text-sm text-gray-500 mb-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" /></svg>
+                        <span>{{ event.location }}</span>
+                      </div>
+                    }
+                    @if (event.topic) {
+                      <div class="inline-block bg-red-50 text-red-700 text-xs font-medium px-2.5 py-1 rounded-full">{{ event.topic }}</div>
+                    }
+                  </div>
+                </div>
+                @if (event.speakers && event.speakers.length > 0) {
+                  <div class="mt-4 pt-4 border-t border-gray-100">
+                    <h4 class="text-sm font-semibold text-gray-700 mb-2">Speakers</h4>
+                    <div class="flex flex-wrap gap-2">
+                      @for(speaker of event.speakers; track speaker) {
+                        <span class="text-xs text-gray-600 bg-gray-100 px-2 py-1 rounded">{{ speaker }}</span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="text-center py-16 bg-gray-100 rounded-lg">
+        <p class="text-gray-600 font-medium">No sessions found.</p>
+        <p class="text-gray-500 text-sm mt-1">Try adjusting your search or filter criteria.</p>
+    </div>
+  }
+</div>
+<style>
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-in-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>

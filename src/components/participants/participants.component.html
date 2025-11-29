@@ -1,0 +1,59 @@
+<div>
+  <h1 class="text-3xl font-bold text-gray-900 mb-2">Participants</h1>
+  <p class="text-gray-600 mb-8">Discover the organizers, partners, and companies attending the summit.</p>
+
+  <!-- Filters and Search -->
+  <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+    <div class="flex-shrink-0 bg-gray-100 p-1 rounded-lg flex space-x-1 border border-gray-200">
+      <button (click)="setFilter('all')" [class]="activeFilter() === 'all' ? 'bg-red-600 text-white shadow-sm' : 'text-gray-600 hover:bg-white'" class="px-4 py-2 text-sm font-medium rounded-md transition">All</button>
+      <button (click)="setFilter('Organizer & Partner')" [class]="activeFilter() === 'Organizer & Partner' ? 'bg-red-600 text-white shadow-sm' : 'text-gray-600 hover:bg-white'" class="px-4 py-2 text-sm font-medium rounded-md transition">Organizers & Partners</button>
+      <button (click)="setFilter('Company')" [class]="activeFilter() === 'Company' ? 'bg-red-600 text-white shadow-sm' : 'text-gray-600 hover:bg-white'" class="px-4 py-2 text-sm font-medium rounded-md transition">Companies</button>
+    </div>
+    <div class="relative w-full md:w-auto">
+      <input 
+        type="text" 
+        [value]="searchTerm()"
+        (input)="onSearch($event)"
+        placeholder="Search participants..." 
+        class="w-full md:w-64 bg-white border border-gray-300 rounded-lg py-2 pl-10 pr-4 focus:ring-2 focus:ring-red-500 focus:outline-none transition" />
+      <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+        <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Participants Grid -->
+  @if (filteredParticipants().length > 0) {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      @for (p of filteredParticipants(); track p.name) {
+        <div class="bg-white p-6 rounded-lg border border-gray-200 shadow-sm flex flex-col h-full hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 hover:border-red-200">
+          <div class="flex-grow">
+            <div class="flex justify-between items-start mb-3">
+              <h3 class="text-xl font-bold text-gray-900">{{ p.name }}</h3>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full"
+                [class]="{
+                  'bg-red-50 text-red-700': p.type === 'Organizer',
+                  'bg-green-50 text-green-700': p.type === 'Partner',
+                  'bg-blue-50 text-blue-700': p.type === 'Company'
+                }">{{ p.type }}</span>
+            </div>
+            <p class="text-sm text-gray-600 mb-4">{{ p.description }}</p>
+          </div>
+          @if(p.collaboration) {
+            <div class="mt-auto pt-4 border-t border-gray-100">
+              <h4 class="text-sm font-semibold text-red-600 mb-2">Potential Collaboration</h4>
+              <p class="text-xs text-gray-500">{{ p.collaboration }}</p>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="text-center py-16 bg-gray-100 rounded-lg">
+      <p class="text-gray-600 font-medium">No participants found.</p>
+      <p class="text-gray-500 text-sm mt-1">Try adjusting your search or filter criteria.</p>
+    </div>
+  }
+</div>
